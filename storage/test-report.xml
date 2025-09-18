@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+  <testsuite name="C:\Users\Hp\medical-system\phpunit.xml" tests="5" assertions="8" errors="0" failures="0" skipped="0" time="2.783116">
+    <testsuite name="Unit" tests="1" assertions="1" errors="0" failures="0" skipped="0" time="0.022198">
+      <testsuite name="Tests\Unit\ExampleTest" file="C:\Users\Hp\medical-system\tests\Unit\ExampleTest.php" tests="1" assertions="1" errors="0" failures="0" skipped="0" time="0.022198">
+        <testcase name="test_that_true_is_true" file="C:\Users\Hp\medical-system\tests\Unit\ExampleTest.php" line="12" class="Tests\Unit\ExampleTest" classname="Tests.Unit.ExampleTest" assertions="1" time="0.022198"/>
+      </testsuite>
+    </testsuite>
+    <testsuite name="Feature" tests="4" assertions="7" errors="0" failures="0" skipped="0" time="2.760919">
+      <testsuite name="Tests\Feature\AuthAndRoutesTest" file="C:\Users\Hp\medical-system\tests\Feature\AuthAndRoutesTest.php" tests="3" assertions="6" errors="0" failures="0" skipped="0" time="2.685715">
+        <testcase name="test_guest_cannot_access_dashboard" file="C:\Users\Hp\medical-system\tests\Feature\AuthAndRoutesTest.php" line="30" class="Tests\Feature\AuthAndRoutesTest" classname="Tests.Feature.AuthAndRoutesTest" assertions="3" time="2.434403"/>
+        <testcase name="test_doctor_can_access_consultations_index" file="C:\Users\Hp\medical-system\tests\Feature\AuthAndRoutesTest.php" line="37" class="Tests\Feature\AuthAndRoutesTest" classname="Tests.Feature.AuthAndRoutesTest" assertions="1" time="0.169927"/>
+        <testcase name="test_consultations_index_performance_under_5s" file="C:\Users\Hp\medical-system\tests\Feature\AuthAndRoutesTest.php" line="46" class="Tests\Feature\AuthAndRoutesTest" classname="Tests.Feature.AuthAndRoutesTest" assertions="2" time="0.081386"/>
+      </testsuite>
+      <testsuite name="Tests\Feature\ExampleTest" file="C:\Users\Hp\medical-system\tests\Feature\ExampleTest.php" tests="1" assertions="1" errors="0" failures="0" skipped="0" time="0.075203">
+        <testcase name="test_the_application_returns_a_successful_response" file="C:\Users\Hp\medical-system\tests\Feature\ExampleTest.php" line="13" class="Tests\Feature\ExampleTest" classname="Tests.Feature.ExampleTest" assertions="1" time="0.075203"/>
+      </testsuite>
+    </testsuite>
+  </testsuite>
+</testsuites>

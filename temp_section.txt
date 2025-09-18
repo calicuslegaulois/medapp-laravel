@@ -1,0 +1,206 @@
+﻿IV.1.3 Environnement de développement
+
+L'environnement de développement de notre système médical a été soigneusement configuré pour optimiser la productivité, faciliter la collaboration et garantir la qualité du code. Cette configuration reflète les meilleures pratiques de développement moderne tout en s'adaptant aux contraintes techniques locales.
+
+Configuration de l'environnement local
+
+Serveur de développement Laravel
+Notre environnement utilise le serveur de développement intégré de Laravel, accessible via la commande php artisan serve --port=8001. Ce choix s'explique par plusieurs avantages :
+
+• Simplicité de configuration et de déploiement
+• Intégration native avec l'écosystème Laravel
+• Support complet des fonctionnalités de développement
+• Facilité de débogage et de monitoring
+• Compatibilité avec les outils de développement
+
+Le serveur est configuré pour fonctionner sur le port 8001, permettant un accès local via l'adresse http://127.0.0.1:8001, évitant ainsi les conflits avec d'autres services web.
+
+Base de données SQLite
+Pour le développement, nous utilisons SQLite comme base de données, offrant plusieurs avantages :
+
+• Aucune configuration serveur requise
+• Fichier de base unique et portable
+• Performance optimale pour le développement
+• Facilité de sauvegarde et de restauration
+• Compatibilité totale avec l'ORM Eloquent
+
+La base de données est stockée dans le fichier database/database.sqlite et gérée via les migrations Laravel pour assurer la cohérence du schéma.
+
+Configuration PHP et extensions
+L'environnement PHP 8.2.12 est configuré avec les extensions essentielles :
+
+• PDO SQLite pour la gestion de base de données
+• OpenSSL pour la sécurité des sessions
+• Mbstring pour la gestion des chaînes de caractères
+• Tokenizer pour le traitement des templates Blade
+• XML pour la génération de documents
+
+Outils de développement et IDE
+
+Visual Studio Code comme environnement principal
+Visual Studio Code a été choisi comme IDE principal pour plusieurs raisons stratégiques :
+
+• Gratuit et open-source, adapté aux contraintes budgétaires
+• Écosystème d'extensions riche pour le développement PHP/Laravel
+• Interface moderne et personnalisable
+• Intégration native avec Git
+• Support multi-plateforme (Windows, Linux, macOS)
+
+Extensions VS Code configurées
+Notre environnement VS Code est optimisé avec les extensions suivantes :
+
+Laravel Extension Pack
+• Laravel Blade Snippets : Autocomplétion pour les templates Blade
+• Laravel Artisan : Intégration des commandes Artisan
+• Laravel Snippets : Snippets de code Laravel
+• Laravel goto view : Navigation rapide vers les vues
+
+PHP Development
+• PHP Intelephense : Intelligence artificielle pour PHP
+• PHP DocBlocker : Génération automatique de documentation
+• PHP Namespace Resolver : Gestion des namespaces
+• PHP Debug : Débogage avancé avec Xdebug
+
+Frontend et CSS
+• Prettier : Formatage automatique du code
+• CSS Peek : Navigation dans les fichiers CSS
+• Auto Rename Tag : Synchronisation des balises HTML
+• Bracket Pair Colorizer : Coloration des parenthèses
+
+Productivité
+• GitLens : Intégration Git avancée
+• Path Intellisense : Autocomplétion des chemins
+• Auto Close Tag : Fermeture automatique des balises
+• Indent Rainbow : Coloration des indentations
+
+Configuration Git et versioning
+
+Gestion des versions avec Git
+Le contrôle de version est géré via Git avec une stratégie de branches adaptée au développement en équipe :
+
+• Branche main : Code stable et déployable
+• Branche develop : Intégration des nouvelles fonctionnalités
+• Branches eature/* : Développement de nouvelles fonctionnalités
+• Branches hotfix/* : Corrections urgentes
+
+Configuration des hooks Git
+Des hooks Git personnalisés ont été configurés pour :
+
+• Vérification de la syntaxe PHP avant commit
+• Exécution automatique des tests unitaires
+• Validation du formatage du code
+• Vérification des conventions de nommage
+
+Outils de build et compilation
+
+Composer pour la gestion des dépendances
+Composer est utilisé pour gérer les dépendances PHP et les packages Laravel :
+
+• Installation automatique des packages requis
+• Résolution des conflits de versions
+• Génération de l'autoloader optimisé
+• Mise à jour sécurisée des dépendances
+
+Vite pour l'optimisation des assets
+Vite est configuré pour l'optimisation des ressources frontend :
+
+• Compilation et minification du CSS
+• Bundling et optimisation du JavaScript
+• Hot reload pour le développement
+• Génération des assets de production
+
+Tests et qualité du code
+
+PHPUnit pour les tests automatisés
+L'environnement de test utilise PHPUnit intégré à Laravel :
+
+• Tests unitaires pour les modèles et services
+• Tests d'intégration pour les contrôleurs
+• Tests de fonctionnalités pour les workflows
+• Couverture de code et rapports de qualité
+
+Configuration des tests
+Les tests sont organisés selon une structure claire :
+
+• 	ests/Unit/ : Tests unitaires des composants isolés
+• 	ests/Feature/ : Tests d'intégration des fonctionnalités
+• 	ests/TestCase.php : Configuration de base des tests
+• phpunit.xml : Configuration des paramètres de test
+
+Outils de qualité et standards
+
+CodeSniffer pour la qualité du code
+PHP_CodeSniffer est configuré pour maintenir la qualité du code :
+
+• Respect des standards PSR-12
+• Détection des erreurs de style
+• Validation des conventions Laravel
+• Génération de rapports de qualité
+
+Documentation et commentaires
+La documentation du code suit les standards PHPDoc :
+
+• Documentation complète des classes et méthodes
+• Exemples d'utilisation pour les fonctions complexes
+• Documentation des paramètres et valeurs de retour
+• Génération automatique de la documentation
+
+Environnement de débogage
+
+Configuration Xdebug
+Xdebug est configuré pour le débogage avancé :
+
+• Points d'arrêt dans VS Code
+• Inspection des variables en temps réel
+• Profiling des performances
+• Traçage des appels de fonctions
+
+Logs et monitoring
+Le système de logging Laravel est configuré pour :
+
+• Enregistrement des erreurs et exceptions
+• Traçage des actions utilisateur
+• Monitoring des performances
+• Audit des accès et modifications
+
+Workflow de développement
+
+Processus de développement
+Notre workflow suit une méthodologie agile adaptée :
+
+1. Analyse des besoins et conception
+2. Création de branche feature
+3. Développement avec tests unitaires
+4. Tests d'intégration et validation
+5. Code review et validation qualité
+6. Merge vers la branche develop
+7. Tests de régression
+8. Déploiement en environnement de test
+
+Outils de collaboration
+Pour faciliter la collaboration, nous utilisons :
+
+• GitHub pour l'hébergement du code source
+• Issues et Pull Requests pour le suivi des tâches
+• Wiki pour la documentation technique
+• Discussions pour les échanges d'équipe
+
+Sauvegarde et récupération
+
+Stratégie de sauvegarde
+Une stratégie de sauvegarde robuste a été mise en place :
+
+• Sauvegarde quotidienne de la base de données
+• Versioning du code source via Git
+• Sauvegarde des fichiers de configuration
+• Documentation des procédures de récupération
+
+Environnement de production
+L'environnement de production reproduit fidèlement l'environnement de développement :
+
+• Même version de PHP et extensions
+• Configuration identique de Laravel
+• Base de données SQLite avec sauvegarde automatique
+• Serveur web optimisé pour les performances
+
+Cette configuration d'environnement de développement garantit une productivité optimale, une qualité de code élevée et une maintenance facilitée, tout en respectant les contraintes techniques et budgétaires du projet.

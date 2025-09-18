@@ -1,0 +1,659 @@
+﻿<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diagramme de Classes - Système Médical Clinique Bellevue</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        .header {
+            background: linear-gradient(135deg, #2c3e50 0%, #3498db 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 2.5em;
+            font-weight: 300;
+        }
+        .header p {
+            margin: 10px 0 0 0;
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+        .controls {
+            padding: 20px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #e9ecef;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .btn {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+        .btn:hover {
+            background: #0056b3;
+            transform: translateY(-2px);
+        }
+        .btn-secondary {
+            background: #6c757d;
+        }
+        .btn-secondary:hover {
+            background: #545b62;
+        }
+        .btn-success {
+            background: #28a745;
+        }
+        .btn-success:hover {
+            background: #1e7e34;
+        }
+        .diagram-container {
+            padding: 30px;
+            background: white;
+            min-height: 600px;
+            overflow: auto;
+        }
+        .mermaid {
+            text-align: center;
+        }
+        .legend {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 4px solid #007bff;
+        }
+        .legend h3 {
+            margin-top: 0;
+            color: #2c3e50;
+        }
+        .legend-item {
+            display: inline-block;
+            margin: 5px 15px 5px 0;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        .actor { background: #e3f2fd; color: #1976d2; }
+        .entity { background: #f3e5f5; color: #7b1fa2; }
+        .service { background: #e8f5e8; color: #388e3c; }
+        .controller { background: #fff3e0; color: #f57c00; }
+        .utility { background: #fce4ec; color: #c2185b; }
+        .loading {
+            text-align: center;
+            padding: 50px;
+            color: #666;
+        }
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+            border: 1px solid #f5c6cb;
+        }
+        @media (max-width: 768px) {
+            .controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .btn {
+                width: 100%;
+                margin: 5px 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏥 Diagramme de Classes</h1>
+            <p>Système de Gestion Médicale - Clinique Bellevue</p>
+        </div>
+        
+        <div class="controls">
+            <button class="btn" onclick="zoomIn()">🔍 Zoom In</button>
+            <button class="btn" onclick="zoomOut()">🔍 Zoom Out</button>
+            <button class="btn btn-secondary" onclick="resetZoom()">🔄 Reset</button>
+            <button class="btn btn-success" onclick="exportPNG()">📷 Export PNG</button>
+            <button class="btn btn-success" onclick="exportSVG()">📄 Export SVG</button>
+            <button class="btn btn-secondary" onclick="printDiagram()">🖨️ Print</button>
+        </div>
+        
+        <div class="diagram-container">
+            <div id="mermaid-container">
+                <div class="loading">🔄 Chargement du diagramme...</div>
+            </div>
+        </div>
+        
+        <div class="legend">
+            <h3>📋 Légende des Classes</h3>
+            <span class="legend-item actor">👤 Acteurs (6)</span>
+            <span class="legend-item entity">📊 Entités Métier (11)</span>
+            <span class="legend-item utility">🔧 Classes Utilitaires (3)</span>
+            <span class="legend-item service">⚙️ Services (5)</span>
+            <span class="legend-item controller">🎮 Contrôleurs (8)</span>
+        </div>
+    </div>
+
+    <script>
+        let currentZoom = 1;
+        const zoomStep = 0.2;
+        const minZoom = 0.5;
+        const maxZoom = 3;
+
+        // Configuration Mermaid
+        mermaid.initialize({
+            startOnLoad: true,
+            theme: 'base',
+            themeVariables: {
+                primaryColor: '#3498db',
+                primaryTextColor: '#2c3e50',
+                primaryBorderColor: '#2980b9',
+                lineColor: '#34495e',
+                sectionBkgColor: '#ecf0f1',
+                altSectionBkgColor: '#bdc3c7',
+                gridColor: '#95a5a6',
+                secondaryColor: '#e74c3c',
+                tertiaryColor: '#f39c12',
+                background: '#ffffff',
+                mainBkg: '#ffffff',
+                secondBkg: '#f8f9fa',
+                tertiaryBkg: '#e9ecef'
+            },
+            flowchart: {
+                useMaxWidth: true,
+                htmlLabels: true,
+                curve: 'basis'
+            },
+            sequence: {
+                useMaxWidth: true,
+                wrap: true
+            },
+            gantt: {
+                useMaxWidth: true
+            }
+        });
+
+        // Diagramme de classes
+        const classDiagram = 
+classDiagram
+    %% ACTEURS DU SYSTÈME
+    class Patient {
+        <<Actor>>
+        +prendreRendezVous()
+        +consulterDossier()
+        +demanderModification()
+        +recevoirNotifications()
+    }
+    
+    class MedecinGeneraliste {
+        <<Actor>>
+        +creerDossierMedical()
+        +effectuerConsultation()
+        +prescrireMedicaments()
+        +gererHospitalisations()
+        +traiterDemandes()
+    }
+    
+    class Specialiste {
+        <<Actor>>
+        +consultationSpecialisee()
+        +prescriptionSpecialisee()
+        +examensAvances()
+        +gererDisponibilites()
+    }
+    
+    class Secretaire {
+        <<Actor>>
+        +gererRendezVous()
+        +planifierCreneaux()
+        +voirStatistiques()
+        +coordonnerPlannings()
+    }
+    
+    class Laborantin {
+        <<Actor>>
+        +realiserExamens()
+        +saisirResultats()
+        +gererLaboratoire()
+        +utiliserInventaire()
+    }
+    
+    class Administrateur {
+        <<Actor>>
+        +gererUtilisateurs()
+        +configurerSysteme()
+        +gererInventaire()
+        +superviserSysteme()
+    }
+
+    %% CLASSES MÉTIER
+    class User {
+        <<Abstract>>
+        +id: Integer
+        +first_name: String
+        +last_name: String
+        +email: String
+        +phone: String
+        +date_of_birth: Date
+        +gender: Enum
+        +role: Enum
+        +specialty: String
+        +address: String
+        +password: String
+        +is_active: Boolean
+        +getFullNameAttribute()
+        +isPatient()
+        +isDoctor()
+        +isSpecialist()
+        +isSecretary()
+        +isLabTechnician()
+        +isAdmin()
+    }
+    
+    class MedicalRecord {
+        <<Entity>>
+        +id: Integer
+        +patient_id: Integer
+        +assigned_doctor_id: Integer
+        +status: Enum
+        +nationality: String
+        +national_id: String
+        +profession: String
+        +marital_status: String
+        +emergency_contact_name: String
+        +emergency_contact_relation: String
+        +emergency_contact_phone: String
+        +emergency_contact_address: String
+        +blood_type: String
+        +allergies: Text
+        +chronic_diseases: Text
+        +medical_history: Text
+        +surgical_history: Text
+        +family_history: Text
+        +current_medications: Text
+        +vaccinations: Text
+        +lifestyle: Text
+        +height: Decimal
+        +weight: Decimal
+        +bmi: Decimal
+        +blood_pressure: String
+        +heart_rate: Integer
+        +temperature: Decimal
+        +respiratory_rate: Integer
+        +oxygen_saturation: Integer
+        +languages_spoken: String
+        +religion: String
+        +cultural_preferences: Text
+        +economic_status: String
+        +social_security_number: String
+        +insurance_provider: String
+        +insurance_type: String
+        +insurance_number: String
+        +insurance_expiry_date: Date
+        +reference_health_facility: String
+        +doctor_notes: Text
+        +rejection_reason: Text
+        +submitted_at: DateTime
+        +reviewed_at: DateTime
+        +isDraft()
+        +isSubmitted()
+        +isUnderReview()
+        +isApproved()
+        +isRejected()
+        +canBeViewed()
+        +canBeEdited()
+        +calculateBMI()
+    }
+    
+    class Appointment {
+        <<Entity>>
+        +id: Integer
+        +patient_id: Integer
+        +doctor_id: Integer
+        +appointment_type: Enum
+        +specialty: String
+        +appointment_date: Date
+        +appointment_time: Time
+        +status: Enum
+        +reason: String
+        +notes: Text
+        +rejection_reason: Text
+        +isPending()
+        +isApproved()
+        +isRejected()
+        +isCompleted()
+        +isCancelled()
+        +isValidTimeSlot()
+        +getAvailableTimeSlots()
+    }
+    
+    class Consultation {
+        <<Entity>>
+        +id: Integer
+        +appointment_id: Integer
+        +doctor_id: Integer
+        +patient_id: Integer
+        +consultation_date: Date
+        +consultation_time: String
+        +symptoms: Text
+        +diagnosis: Text
+        +treatment_plan: Text
+        +notes: Text
+        +status: Enum
+        +completed_at: DateTime
+        +isInProgress()
+        +isCompleted()
+        +isCancelled()
+        +hasExaminations()
+        +hasPendingExaminations()
+        +complete()
+    }
+    
+    class Prescription {
+        <<Entity>>
+        +id: Integer
+        +consultation_id: Integer
+        +patient_id: Integer
+        +doctor_id: Integer
+        +prescription_date: Date
+        +status: Enum
+        +notes: Text
+        +diagnosis: Text
+        +treatment_plan: Text
+        +isActive()
+        +isExpired()
+        +isCancelled()
+        +getFormattedDate()
+        +getTotalMedications()
+    }
+    
+    class PrescriptionMedication {
+        <<Entity>>
+        +id: Integer
+        +prescription_id: Integer
+        +medication_name: String
+        +dosage: String
+        +frequency: String
+        +duration: String
+        +instructions: Text
+        +quantity: Integer
+        +unit: String
+        +getFullDosage()
+        +getFullInstructions()
+    }
+    
+    class Examination {
+        <<Entity>>
+        +id: Integer
+        +consultation_id: Integer
+        +doctor_id: Integer
+        +laborantin_id: Integer
+        +examination_type: Enum
+        +examination_name: String
+        +description: Text
+        +status: Enum
+        +result: Enum
+        +result_notes: Text
+        +completed_at: DateTime
+        +requested_at: DateTime
+        +isPending()
+        +isInProgress()
+        +isCompleted()
+        +isCancelled()
+        +hasResult()
+        +start()
+        +complete()
+        +cancel()
+    }
+    
+    class Notification {
+        <<Entity>>
+        +id: Integer
+        +user_id: Integer
+        +type: String
+        +title: String
+        +message: Text
+        +action_url: String
+        +is_read: Boolean
+        +data: JSON
+        +isRead()
+        +markAsRead()
+        +getIcon()
+        +getTypeClass()
+    }
+    
+    class Hospitalization {
+        <<Entity>>
+        +id: Integer
+        +medical_record_id: Integer
+        +doctor_id: Integer
+        +service_name: String
+        +admission_date: Date
+        +discharge_date: Date
+        +admission_reason: Text
+        +diagnosis: Text
+        +treatment_plan: Text
+        +discharge_summary: Text
+        +status: Enum
+        +notes: Text
+        +isAdmitted()
+        +isDischarged()
+        +isTransferred()
+        +isDeceased()
+        +getDuration()
+    }
+    
+    class MedicalRecordRequest {
+        <<Entity>>
+        +id: Integer
+        +patient_id: Integer
+        +assigned_doctor_id: Integer
+        +status: Enum
+        +request_date: DateTime
+        +appointment_date: Date
+        +appointment_time: DateTime
+        +notes: Text
+        +rejection_reason: Text
+        +completed_at: DateTime
+        +medical_record_id: Integer
+        +appointment_id: Integer
+        +isPending()
+        +isApproved()
+        +isCompleted()
+        +isRejected()
+        +hasAppointment()
+    }
+    
+    class ModificationRequest {
+        <<Entity>>
+        +id: Integer
+        +medical_record_id: Integer
+        +patient_id: Integer
+        +assigned_doctor_id: Integer
+        +status: Enum
+        +request_details: Text
+        +requested_changes: JSON
+        +doctor_notes: Text
+        +processed_at: DateTime
+        +isPending()
+        +isApproved()
+        +isRejected()
+        +markAsProcessed()
+    }
+
+    %% CLASSES UTILITAIRES
+    class DoctorAvailability {
+        <<Utility>>
+        +id: Integer
+        +doctor_id: Integer
+        +day_of_week: Enum
+        +start_time: Time
+        +end_time: Time
+        +is_available: Boolean
+    }
+    
+    class DoctorUnavailability {
+        <<Utility>>
+        +id: Integer
+        +doctor_id: Integer
+        +start_date: Date
+        +end_date: Date
+        +reason: String
+        +is_approved: Boolean
+    }
+    
+    class Inventory {
+        <<Utility>>
+        +id: Integer
+        +item_name: String
+        +item_type: String
+        +quantity: Integer
+        +unit: String
+        +managed_by: Integer
+    }
+
+    %% RELATIONS PRINCIPALES
+    User ||--o{ MedicalRecord : "patient"
+    User ||--o{ MedicalRecord : "assigned_doctor"
+    User ||--o{ Appointment : "patient"
+    User ||--o{ Appointment : "doctor"
+    User ||--o{ Notification : "user"
+    User ||--o{ MedicalRecordRequest : "patient"
+    User ||--o{ MedicalRecordRequest : "assigned_doctor"
+    User ||--o{ ModificationRequest : "patient"
+    User ||--o{ ModificationRequest : "assigned_doctor"
+    User ||--o{ DoctorAvailability : "doctor"
+    User ||--o{ DoctorUnavailability : "doctor"
+    User ||--o{ Inventory : "manager"
+    
+    Appointment ||--o| Consultation : "appointment"
+    Consultation ||--o{ Prescription : "consultation"
+    Consultation ||--o{ Examination : "consultation"
+    Prescription ||--o{ PrescriptionMedication : "prescription"
+    
+    MedicalRecord ||--o{ Hospitalization : "medical_record"
+    MedicalRecord ||--o{ ModificationRequest : "medical_record"
+    MedicalRecordRequest ||--o| Appointment : "appointment"
+    MedicalRecordRequest ||--o| MedicalRecord : "medical_record"
+    
+    User ||--o{ Examination : "doctor"
+    User ||--o{ Examination : "laborantin"
+    
+    %% HÉRITAGE
+    Patient --|> User : "extends"
+    MedecinGeneraliste --|> User : "extends"
+    Specialiste --|> User : "extends"
+    Secretaire --|> User : "extends"
+    Laborantin --|> User : "extends"
+    Administrateur --|> User : "extends"
+;
+
+        // Fonctions de contrôle
+        function zoomIn() {
+            if (currentZoom < maxZoom) {
+                currentZoom += zoomStep;
+                updateZoom();
+            }
+        }
+
+        function zoomOut() {
+            if (currentZoom > minZoom) {
+                currentZoom -= zoomStep;
+                updateZoom();
+            }
+        }
+
+        function resetZoom() {
+            currentZoom = 1;
+            updateZoom();
+        }
+
+        function updateZoom() {
+            const container = document.getElementById('mermaid-container');
+            container.style.transform = scale();
+            container.style.transformOrigin = 'top left';
+        }
+
+        function exportPNG() {
+            const svg = document.querySelector('#mermaid-container svg');
+            if (svg) {
+                const canvas = document.createElement('canvas');
+                const ctx = canvas.getContext('2d');
+                const data = new XMLSerializer().serializeToString(svg);
+                const img = new Image();
+                img.onload = function() {
+                    canvas.width = img.width;
+                    canvas.height = img.height;
+                    ctx.drawImage(img, 0, 0);
+                    const link = document.createElement('a');
+                    link.download = 'diagramme-classes-clinique-bellevue.png';
+                    link.href = canvas.toDataURL();
+                    link.click();
+                };
+                img.src = 'data:image/svg+xml;base64,' + btoa(data);
+            }
+        }
+
+        function exportSVG() {
+            const svg = document.querySelector('#mermaid-container svg');
+            if (svg) {
+                const data = new XMLSerializer().serializeToString(svg);
+                const blob = new Blob([data], {type: 'image/svg+xml'});
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.download = 'diagramme-classes-clinique-bellevue.svg';
+                link.href = url;
+                link.click();
+                URL.revokeObjectURL(url);
+            }
+        }
+
+        function printDiagram() {
+            window.print();
+        }
+
+        // Charger le diagramme
+        document.addEventListener('DOMContentLoaded', function() {
+            const container = document.getElementById('mermaid-container');
+            
+            try {
+                mermaid.render('class-diagram', classDiagram).then(({svg}) => {
+                    container.innerHTML = svg;
+                }).catch(error => {
+                    container.innerHTML = '<div class="error">❌ Erreur lors du chargement du diagramme: ' + error.message + '</div>';
+                });
+            } catch (error) {
+                container.innerHTML = '<div class="error">❌ Erreur lors de l\'initialisation du diagramme: ' + error.message + '</div>';
+            }
+        });
+    </script>
+</body>
+</html>

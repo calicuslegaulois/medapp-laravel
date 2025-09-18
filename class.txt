@@ -1,0 +1,379 @@
+﻿# DOCUMENTATION DU DIAGRAMME DE CLASSES
+# Système de Gestion Médicale
+# ======================================
+
+## 1. VUE D'ENSEMBLE
+====================
+
+Ce diagramme de classes représente l'architecture complète d'un système de gestion médicale.
+Il est organisé en deux packages principaux :
+- **Acteurs du Système** : Les différents types d'utilisateurs
+- **Classes du Domaine Médical** : Les entités métier du système médical
+
+## 2. LÉGENDE DES VISIBILITÉS
+============================
+
+- **`**-`** : Attributs PRIVÉS (private) - Accès uniquement dans la classe
+- **`++`** : Méthodes PUBLIQUES (public) - Accès depuis l'extérieur de la classe
+
+## 3. PACKAGE "ACTEURS DU SYSTÈME"
+===================================
+
+### 3.1 Classe Abstraite : Utilisateur
+-------------------------------------
+**Type** : Classe abstraite (ne peut pas être instanciée directement)
+**Rôle** : Classe de base pour tous les utilisateurs du système
+
+#### Attributs Privés :
+- **id** : entier - Identifiant unique
+- **prenom** : chaine - Prénom de l'utilisateur
+- **nom** : chaine - Nom de famille
+- **email** : chaine - Adresse email
+- **telephone** : chaine - Numéro de téléphone
+- **date_naissance** : date - Date de naissance
+- **sexe** : chaine - Genre (M/F)
+- **role** : chaine - Rôle dans le système
+- **specialite** : chaine - Spécialité médicale (pour les médecins)
+- **adresse** : chaine - Adresse physique
+- **mot_de_passe** : chaine - Mot de passe crypté
+- **est_actif** : booleen - Statut d'activation du compte
+- **email_verifie_le** : dateHeure - Date de vérification email
+- **jeton_souvenir** : chaine - Token pour "se souvenir de moi"
+- **cree_le** : dateHeure - Date de création
+- **modifie_le** : dateHeure - Date de dernière modification
+
+#### Méthodes Publiques :
+- **obtenirNomComplet()** : chaine - Retourne le nom complet de l'utilisateur
+- **obtenirNomAffichage()** : chaine - Retourne le nom formaté pour l'affichage
+- **obtenirNombreNotificationsNonLues()** : entier - Compte le nombre de notifications non lues
+- **estPatient()** : booleen - Vérifie si l'utilisateur est un patient
+- **estMedecin()** : booleen - Vérifie si l'utilisateur est un médecin
+- **estSpecialiste()** : booleen - Vérifie si l'utilisateur est un spécialiste
+- **estSecretaire()** : booleen - Vérifie si l'utilisateur est une secrétaire
+- **estTechnicienLabo()** : booleen - Vérifie si l'utilisateur est un technicien de laboratoire
+- **estAdministrateur()** : booleen - Vérifie si l'utilisateur est un administrateur
+- **estProfessionnelMedical()** : booleen - Vérifie si l'utilisateur est un professionnel médical
+- **filtrerUtilisateursActifs(requete)** : ConstructeurRequete - Filtre les utilisateurs actifs
+- **filtrerParRole(requete, role)** : ConstructeurRequete - Filtre les utilisateurs par rôle
+- **filtrerProfessionnelsMedicaux(requete)** : ConstructeurRequete - Filtre les professionnels médicaux
+- **filtrerPatients(requete)** : ConstructeurRequete - Filtre les patients
+
+### 3.2 Classes Concrètes Héritant d'Utilisateur
+------------------------------------------------
+
+#### 3.2.1 Patient
+**Héritage** : Utilisateur
+**Rôle** : Représente un patient du système médical
+
+**Méthodes Spécifiques** :
+- **obtenirDossierMedical()** : DossierMedical - Récupère le dossier médical du patient
+- **obtenirRendezVous()** : RendezVous[] - Récupère la liste des rendez-vous du patient
+- **obtenirConsultations()** : Consultation[] - Récupère l'historique des consultations
+- **obtenirOrdonnances()** : Ordonnance[] - Récupère l'historique des ordonnances
+- **obtenirDemandesModification()** : DemandeModification[] - Récupère les demandes de modification
+- **obtenirDemandesOuvertureDossier()** : DemandeOuvertureDossier[] - Récupère les demandes d'ouverture de dossier
+
+#### 3.2.2 Medecin
+**Héritage** : Utilisateur
+**Rôle** : Représente un médecin généraliste
+
+**Méthodes Spécifiques** :
+- **obtenirRendezVous()** : RendezVous[] - Récupère les rendez-vous du médecin
+- **obtenirConsultations()** : Consultation[] - Récupère les consultations effectuées
+- **obtenirOrdonnances()** : Ordonnance[] - Récupère les ordonnances prescrites
+- **obtenirExamensDemandes()** : Examen[] - Récupère les examens demandés
+- **obtenirDisponibilites()** : DisponibiliteMedecin[] - Récupère les créneaux de disponibilité
+- **obtenirIndisponibilites()** : IndisponibiliteMedecin[] - Récupère les périodes d'indisponibilité
+- **obtenirDossiersAssignes()** : DossierMedical[] - Récupère les dossiers médicaux assignés
+- **obtenirDemandesOuvertureDossierAssignees()** : DemandeOuvertureDossier[] - Récupère les demandes assignées
+- **obtenirHospitalisationsGerees()** : Hospitalisation[] - Récupère les hospitalisations gérées
+- **obtenirDossiersMedicauxValides()** : DossierMedical[] - Récupère les dossiers validés
+
+#### 3.2.3 Specialiste
+**Héritage** : Medecin (hérite donc aussi d'Utilisateur)
+**Rôle** : Représente un médecin spécialiste
+
+**Méthodes Spécifiques** :
+- **obtenirConsultationsSpecialisees()** : Consultation[] - Récupère les consultations spécialisées
+- **obtenirOrdonnancesSpecialisees()** : Ordonnance[] - Récupère les ordonnances spécialisées
+
+#### 3.2.4 Secretaire
+**Héritage** : Utilisateur
+**Rôle** : Représente une secrétaire médicale
+
+**Méthodes Spécifiques** :
+- **obtenirRendezVousGeres()** : RendezVous[] - Récupère les rendez-vous gérés
+- **obtenirPatientsGeres()** : Patient[] - Récupère les patients gérés
+
+#### 3.2.5 TechnicienLabo
+**Héritage** : Utilisateur
+**Rôle** : Représente un technicien de laboratoire
+
+**Méthodes Spécifiques** :
+- **obtenirExamensEffectues()** : Examen[] - Récupère les examens effectués
+- **obtenirInventaireGere()** : Inventaire[] - Récupère l'inventaire géré
+
+#### 3.2.6 Administrateur
+**Héritage** : Utilisateur
+**Rôle** : Représente un administrateur système
+
+**Méthodes Spécifiques** :
+- **gererSysteme()** : StatistiquesSysteme - Gère le système et retourne les statistiques
+- **gererUtilisateurs()** : Utilisateur[] - Gère les utilisateurs du système
+- **configurerSysteme()** : Configuration - Configure les paramètres du système
+
+## 4. PACKAGE "CLASSES DU DOMAINE MÉDICAL"
+==========================================
+
+### 4.1 DossierMedical
+---------------------
+**Rôle** : Dossier médical complet d'un patient
+
+#### Attributs Privés Principaux :
+- **id** : entier - Identifiant unique
+- **patient_id** : entier - Référence vers le patient
+- **medecin_assigne_id** : entier - Médecin assigné
+- **statut** : chaine - Statut du dossier (brouillon, soumis, approuvé, rejeté)
+- **groupe_sanguin** : chaine - Groupe sanguin
+- **allergies** : texte - Allergies connues
+- **maladies_chroniques** : texte - Maladies chroniques
+- **historique_medical** : texte - Historique médical
+- **taille** : decimal - Taille en cm
+- **poids** : decimal - Poids en kg
+- **imc** : decimal - Indice de masse corporelle
+- **cree_le** : dateHeure - Date de création
+- **modifie_le** : dateHeure - Date de modification
+
+#### Méthodes Publiques Principales :
+- **obtenirPatient()** : Patient - Récupère le patient associé au dossier
+- **obtenirMedecinAssigne()** : Medecin - Récupère le médecin assigné au dossier
+- **obtenirDemandesModification()** : DemandeModification[] - Récupère les demandes de modification
+- **obtenirHospitalisations()** : Hospitalisation[] - Récupère les hospitalisations associées
+- **estEnBrouillon()** : booleen - Vérifie si le dossier est en brouillon
+- **estSoumis()** : booleen - Vérifie si le dossier est soumis
+- **estEnExamen()** : booleen - Vérifie si le dossier est en cours d'examen
+- **estApprouve()** : booleen - Vérifie si le dossier est approuvé
+- **estRejete()** : booleen - Vérifie si le dossier est rejeté
+- **peutEtreConsulte()** : booleen - Vérifie si le dossier peut être consulté
+- **peutEtreModifie()** : booleen - Vérifie si le dossier peut être modifié
+- **peutEtreSoumis()** : booleen - Vérifie si le dossier peut être soumis
+- **calculerIMC()** : vide - Calcule et met à jour l'indice de masse corporelle
+- **obtenirLibelleStatut()** : chaine - Retourne le libellé du statut du dossier
+
+### 4.2 RendezVous
+-----------------
+**Rôle** : Représente un rendez-vous médical
+
+#### Attributs Privés Principaux :
+- **id** : entier - Identifiant unique
+- **patient_id** : entier - Référence vers le patient
+- **medecin_id** : entier - Référence vers le médecin
+- **type_rendez_vous** : chaine - Type de rendez-vous
+- **date_rendez_vous** : date - Date du rendez-vous
+- **heure_rendez_vous** : dateHeure - Heure du rendez-vous
+- **statut** : chaine - Statut (en_attente, approuvé, rejeté, terminé, annulé)
+- **motif** : texte - Motif du rendez-vous
+
+#### Méthodes Publiques Principales :
+- **obtenirPatient()** : Patient - Récupère le patient du rendez-vous
+- **obtenirMedecin()** : Medecin - Récupère le médecin du rendez-vous
+- **obtenirConsultation()** : Consultation - Récupère la consultation générée
+- **obtenirDemandeOuvertureDossier()** : DemandeOuvertureDossier - Récupère la demande associée
+- **estEnAttente()** : booleen - Vérifie si le rendez-vous est en attente
+- **estApprouve()** : booleen - Vérifie si le rendez-vous est approuvé
+- **estRejete()** : booleen - Vérifie si le rendez-vous est rejeté
+- **estTermine()** : booleen - Vérifie si le rendez-vous est terminé
+- **estAnnule()** : booleen - Vérifie si le rendez-vous est annulé
+- **obtenirLibelleStatut()** : chaine - Retourne le libellé du statut
+- **obtenirCouleurStatut()** : chaine - Retourne la couleur associée au statut
+- **obtenirLibelleType()** : chaine - Retourne le libellé du type de rendez-vous
+- **obtenirDateHeureRendezVous()** : Carbon - Retourne la date et heure formatées
+- **estCreneauValide()** : booleen - Vérifie si le créneau est valide
+- **obtenirCreneauxDisponibles()** : tableau - Retourne les créneaux disponibles
+- **obtenirCreneauxUrgence()** : tableau - Retourne les créneaux d'urgence
+- **estCreneauDisponible(medecinId, date, heure)** : booleen - Vérifie la disponibilité d'un créneau
+
+### 4.3 Consultation
+--------------------
+**Rôle** : Représente une consultation médicale
+
+#### Attributs Privés Principaux :
+- **id** : entier - Identifiant unique
+- **rendez_vous_id** : entier - Référence vers le rendez-vous
+- **medecin_id** : entier - Référence vers le médecin
+- **patient_id** : entier - Référence vers le patient
+- **symptomes** : texte - Symptômes rapportés
+- **diagnostic** : texte - Diagnostic établi
+- **plan_traitement** : texte - Plan de traitement
+- **statut** : chaine - Statut (en_cours, terminée, annulée)
+
+#### Méthodes Publiques Principales :
+- **obtenirRendezVous()** : RendezVous - Récupère le rendez-vous associé
+- **obtenirMedecin()** : Medecin - Récupère le médecin qui effectue la consultation
+- **obtenirPatient()** : Patient - Récupère le patient consulté
+- **obtenirExamens()** : Examen[] - Récupère les examens demandés
+- **obtenirOrdonnances()** : Ordonnance[] - Récupère les ordonnances prescrites
+- **obtenirLibelleStatut()** : chaine - Retourne le libellé du statut
+- **obtenirDateHeureConsultation()** : chaine - Retourne la date et heure formatées
+- **estEnCours()** : booleen - Vérifie si la consultation est en cours
+- **estTerminee()** : booleen - Vérifie si la consultation est terminée
+- **estAnnulee()** : booleen - Vérifie si la consultation est annulée
+- **aDesExamens()** : booleen - Vérifie s'il y a des examens associés
+- **aDesExamensEnAttente()** : booleen - Vérifie s'il y a des examens en attente
+- **aDesExamensTermines()** : booleen - Vérifie s'il y a des examens terminés
+- **terminer()** : vide - Termine la consultation
+
+### 4.4 Ordonnance
+------------------
+**Rôle** : Représente une ordonnance médicale
+
+#### Attributs Privés Principaux :
+- **id** : entier - Identifiant unique
+- **consultation_id** : entier - Référence vers la consultation
+- **patient_id** : entier - Référence vers le patient
+- **medecin_id** : entier - Référence vers le médecin
+- **date_ordonnance** : date - Date de l'ordonnance
+- **statut** : chaine - Statut (active, expirée, annulée)
+
+#### Méthodes Publiques Principales :
+- **obtenirConsultation()** : Consultation - Récupère la consultation associée
+- **obtenirPatient()** : Patient - Récupère le patient concerné
+- **obtenirMedecin()** : Medecin - Récupère le médecin prescripteur
+- **obtenirMedicaments()** : MedicamentOrdonnance[] - Récupère les médicaments prescrits
+- **estActive()** : booleen - Vérifie si l'ordonnance est active
+- **estExpiree()** : booleen - Vérifie si l'ordonnance est expirée
+- **estAnnulee()** : booleen - Vérifie si l'ordonnance est annulée
+- **obtenirDateFormattee()** : chaine - Retourne la date formatée
+- **obtenirTotalMedicaments()** : entier - Retourne le nombre total de médicaments
+
+### 4.5 Examen
+--------------
+**Rôle** : Représente un examen médical
+
+#### Attributs Privés Principaux :
+- **id** : entier - Identifiant unique
+- **consultation_id** : entier - Référence vers la consultation
+- **medecin_id** : entier - Médecin demandeur
+- **technicien_labo_id** : entier - Technicien de laboratoire
+- **type_examen** : chaine - Type d'examen
+- **statut** : chaine - Statut (en_attente, en_cours, terminé, annulé)
+- **resultat** : chaine - Résultat de l'examen
+
+#### Méthodes Publiques Principales :
+- **obtenirConsultation()** : Consultation - Récupère la consultation associée
+- **obtenirMedecin()** : Medecin - Récupère le médecin demandeur
+- **obtenirTechnicienLabo()** : TechnicienLabo - Récupère le technicien effectuant l'examen
+- **obtenirLibelleStatut()** : chaine - Retourne le libellé du statut
+- **obtenirLibelleResultat()** : chaine - Retourne le libellé du résultat
+- **obtenirLibelleType()** : chaine - Retourne le libellé du type d'examen
+- **estEnAttente()** : booleen - Vérifie si l'examen est en attente
+- **estEnCours()** : booleen - Vérifie si l'examen est en cours
+- **estTermine()** : booleen - Vérifie si l'examen est terminé
+- **estAnnule()** : booleen - Vérifie si l'examen est annulé
+- **aResultat()** : booleen - Vérifie s'il y a un résultat
+- **estPositif()** : booleen - Vérifie si le résultat est positif
+- **estNegatif()** : booleen - Vérifie si le résultat est négatif
+- **estNormal()** : booleen - Vérifie si le résultat est normal
+- **estAnormal()** : booleen - Vérifie si le résultat est anormal
+- **commencer()** : vide - Démarre l'examen
+- **terminer(resultat, notesResultat)** : vide - Termine l'examen avec le résultat
+- **annuler()** : vide - Annule l'examen
+- **filtrerEnAttente(requete)** : ConstructeurRequete - Filtre les examens en attente
+- **filtrerEnCours(requete)** : ConstructeurRequete - Filtre les examens en cours
+- **filtrerTermines(requete)** : ConstructeurRequete - Filtre les examens terminés
+- **filtrerPourTechnicienLabo(requete, technicienLaboId)** : ConstructeurRequete - Filtre par technicien
+- **filtrerPourMedecin(requete, medecinId)** : ConstructeurRequete - Filtre par médecin
+
+## 5. RELATIONS ET CARDINALITÉS
+===============================
+
+### 5.1 Relations d'Héritage
+---------------------------
+- **Utilisateur** <|-- **Patient** (1:1)
+- **Utilisateur** <|-- **Medecin** (1:1)
+- **Utilisateur** <|-- **Specialiste** (1:1)
+- **Utilisateur** <|-- **Secretaire** (1:1)
+- **Utilisateur** <|-- **TechnicienLabo** (1:1)
+- **Utilisateur** <|-- **Administrateur** (1:1)
+- **Medecin** <|-- **Specialiste** (1:1)
+
+### 5.2 Relations Patient
+------------------------
+- **Patient** ||--o| **DossierMedical** : "possède (0..1)"
+- **Patient** ||--o{ **RendezVous** : "prend (0..*)"
+- **Patient** ||--o{ **Consultation** : "consulte (0..*)"
+- **Patient** ||--o{ **Ordonnance** : "reçoit (0..*)"
+- **Patient** ||--o{ **DemandeModification** : "demande (0..*)"
+- **Patient** ||--o{ **DemandeOuvertureDossier** : "demande (0..*)"
+
+### 5.3 Relations Medecin
+-------------------------
+- **Medecin** ||--o{ **RendezVous** : "reçoit (0..*)"
+- **Medecin** ||--o{ **Consultation** : "effectue (0..*)"
+- **Medecin** ||--o{ **Ordonnance** : "prescrit (0..*)"
+- **Medecin** ||--o{ **Examen** : "demande (0..*)"
+- **Medecin** ||--o{ **DossierMedical** : "assigne (0..*)"
+- **Medecin** ||--o{ **Hospitalisation** : "gère (0..*)"
+
+### 5.4 Relations entre Entités Médicales
+-----------------------------------------
+- **RendezVous** ||--o| **Consultation** : "génère (0..1)"
+- **Consultation** ||--o{ **Examen** : "demande (0..*)"
+- **Consultation** ||--o{ **Ordonnance** : "génère (0..*)"
+- **Ordonnance** ||--o{ **MedicamentOrdonnance** : "contient (1..*)"
+- **DossierMedical** ||--o{ **Hospitalisation** : "hospitalise (0..*)"
+
+## 6. PRINCIPES OOP APPLIQUÉS
+=============================
+
+### 6.1 Encapsulation
+--------------------
+- Tous les attributs sont **privés** (visibilité `-`)
+- L'accès aux données se fait uniquement via des méthodes **publiques** (visibilité `+`)
+- Les méthodes de validation et de calcul sont encapsulées dans les classes appropriées
+
+### 6.2 Héritage
+----------------
+- **Utilisateur** est la classe abstraite de base
+- Tous les types d'utilisateurs héritent d'**Utilisateur**
+- **Specialiste** hérite de **Medecin** (héritage multiple)
+- Réutilisation du code et polymorphisme
+
+### 6.3 Polymorphisme
+---------------------
+- Les méthodes `estPatient()`, `estMedecin()`, etc. permettent le polymorphisme
+- Les méthodes de filtrage (`filtrerUtilisateursActifs`, `filtrerParRole`) sont polymorphes
+- Chaque classe peut avoir ses propres implémentations de méthodes communes
+
+## 7. CARDINALITÉS IMPORTANTES
+==============================
+
+### 7.1 Relations 1:1 (Un à Un)
+-------------------------------
+- Un Patient peut avoir au maximum un DossierMedical (0..1)
+- Un RendezVous peut générer au maximum une Consultation (0..1)
+
+### 7.2 Relations 1:N (Un à Plusieurs)
+--------------------------------------
+- Un Patient peut avoir plusieurs RendezVous (0..*)
+- Un Medecin peut effectuer plusieurs Consultations (0..*)
+- Une Consultation peut demander plusieurs Examens (0..*)
+- Une Ordonnance doit contenir au moins un MedicamentOrdonnance (1..*)
+
+## 8. CONCLUSION
+================
+
+Ce diagramme de classes représente une architecture complète et robuste pour un système de gestion médicale. Il respecte les principes de l'orienté objet (encapsulation, héritage, polymorphisme) et offre une séparation claire entre les acteurs du système et les entités métier.
+
+La structure modulaire permet une maintenance facile et une évolution progressive du système. Les cardinalités sont bien définies pour assurer l'intégrité des données et les relations sont logiques et cohérentes avec le domaine médical.
+
+Le système gère efficacement :
+- La gestion des utilisateurs et des rôles
+- Les dossiers médicaux et leur cycle de vie
+- Les rendez-vous et consultations
+- Les examens et ordonnances
+- Les hospitalisations
+- Les notifications et la communication
+- L'inventaire et la gestion des ressources
+
+Cette architecture est prête pour l'implémentation et peut être étendue selon les besoins futurs du système médical.

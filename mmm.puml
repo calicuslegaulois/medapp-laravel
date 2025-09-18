@@ -1,0 +1,584 @@
+﻿@startuml
+!theme plain
+title Diagramme de Classes - Système de Gestion Médicale
+
+skinparam classAttribute {
+    FontSize 10
+    FontStyle bold
+}
+
+skinparam classMethod {
+    FontSize 10
+    FontStyle bold
+}
+
+skinparam class {
+    BackgroundColor white
+    BorderColor black
+    ArrowColor black
+}
+
+package "Acteurs du Système" {
+    abstract class Utilisateur {
+        **-id: entier**
+        **-prenom: chaine**
+        **-nom: chaine**
+        **-email: chaine**
+        **-telephone: chaine**
+        **-date_naissance: date**
+        **-sexe: chaine**
+        **-role: chaine**
+        **-specialite: chaine**
+        **-adresse: chaine**
+        **-mot_de_passe: chaine**
+        **-est_actif: booleen**
+        **-email_verifie_le: dateHeure**
+        **-jeton_souvenir: chaine**
+        **-cree_le: dateHeure**
+        **-modifie_le: dateHeure**
+        --
+        ++obtenirNomCompletAttribut(): chaine++
+        ++obtenirNomAffichageAttribut(): chaine++
+        ++obtenirNombreNotificationsNonLuesAttribut(): entier++
+        ++estPatient(): booleen++
+        ++estMedecin(): booleen++
+        ++estSpecialiste(): booleen++
+        ++estSecretaire(): booleen++
+        ++estTechnicienLabo(): booleen++
+        ++estAdministrateur(): booleen++
+        ++estProfessionnelMedical(): booleen++
+        ++porteeActif(requete): ConstructeurRequete++
+        ++porteeParRole(requete, role): ConstructeurRequete++
+        ++porteeProfessionnelsMedicaux(requete): ConstructeurRequete++
+        ++porteePatients(requete): ConstructeurRequete++
+    }
+
+    class Patient {
+        --
+        ++dossierMedical(): DossierMedical++
+        ++rendezVousPatient(): RendezVous[]++
+        ++consultationsPatient(): Consultation[]++
+        ++ordonnancesPatient(): Ordonnance[]++
+        ++demandesModification(): DemandeModification[]++
+        ++demandesOuvertureDossier(): DemandeOuvertureDossier[]++
+    }
+
+    class Medecin {
+        --
+        ++rendezVousMedecin(): RendezVous[]++
+        ++consultationsMedecin(): Consultation[]++
+        ++ordonnancesMedecin(): Ordonnance[]++
+        ++examensDemanades(): Examen[]++
+        ++disponibilites(): DisponibiliteMedecin[]++
+        ++indisponibilites(): IndisponibiliteMedecin[]++
+        ++dossiersAssignes(): DossierMedical[]++
+        ++demandesOuvertureDossierAssignees(): DemandeOuvertureDossier[]++
+        ++hospitalisationsGerees(): Hospitalisation[]++
+        ++dossiersMedicauxValides(): DossierMedical[]++
+    }
+
+    class Specialiste {
+        --
+        ++consultationsSpecialiste(): Consultation[]++
+        ++ordonnancesSpecialiste(): Ordonnance[]++
+    }
+
+    class Secretaire {
+        --
+        ++rendezVousGeres(): RendezVous[]++
+        ++gestionPatients(): Patient[]++
+    }
+
+    class TechnicienLabo {
+        --
+        ++examensEffectues(): Examen[]++
+        ++inventaireGere(): Inventaire[]++
+    }
+
+    class Administrateur {
+        --
+        ++gestionSysteme(): StatistiquesSysteme++
+        ++gestionUtilisateurs(): Utilisateur[]++
+        ++configurationSysteme(): Configuration++
+    }
+}
+
+package "Classes du Domaine Médical" {
+    class DossierMedical {
+        **-id: entier**
+        **-patient_id: entier**
+        **-medecin_assigne_id: entier**
+        **-statut: chaine**
+        **-nationalite: chaine**
+        **-numero_identite: chaine**
+        **-profession: chaine**
+        **-statut_matrimonial: chaine**
+        **-nom_contact_urgence: chaine**
+        **-relation_contact_urgence: chaine**
+        **-telephone_contact_urgence: chaine**
+        **-adresse_contact_urgence: chaine**
+        **-groupe_sanguin: chaine**
+        **-allergies: texte**
+        **-maladies_chroniques: texte**
+        **-historique_medical: texte**
+        **-historique_chirurgical: texte**
+        **-historique_familial: texte**
+        **-medicaments_actuels: texte**
+        **-vaccinations: texte**
+        **-mode_vie: texte**
+        **-taille: decimal**
+        **-poids: decimal**
+        **-imc: decimal**
+        **-tension_arterielle: chaine**
+        **-frequence_cardiaque: entier**
+        **-temperature: decimal**
+        **-frequence_respiratoire: entier**
+        **-saturation_oxygene: entier**
+        **-langues_parlees: chaine**
+        **-religion: chaine**
+        **-preferences_culturelles: texte**
+        **-statut_economique: chaine**
+        **-numero_securite_sociale: chaine**
+        **-assurance_fournisseur: chaine**
+        **-type_assurance: chaine**
+        **-numero_assurance: chaine**
+        **-date_expiration_assurance: date**
+        **-etablissement_sante_reference: chaine**
+        **-notes_medecin: texte**
+        **-raison_rejet: texte**
+        **-soumis_le: dateHeure**
+        **-examine_le: dateHeure**
+        **-cree_le: dateHeure**
+        **-modifie_le: dateHeure**
+        --
+        ++patient(): Patient++
+        ++medecinAssigne(): Medecin++
+        ++demandesModification(): DemandeModification[]++
+        ++hospitalisations(): Hospitalisation[]++
+        ++estBrouillon(): booleen++
+        ++estSoumis(): booleen++
+        ++estEnExamen(): booleen++
+        ++estApprouve(): booleen++
+        ++estRejete(): booleen++
+        ++peutEtreConsulte(): booleen++
+        ++peutEtreModifie(): booleen++
+        ++peutEtreSoumis(): booleen++
+        ++calculerIMC(): vide++
+        ++obtenirLibelleStatutAttribut(): chaine++
+    }
+
+    class RendezVous {
+        **-id: entier**
+        **-patient_id: entier**
+        **-medecin_id: entier**
+        **-type_rendez_vous: chaine**
+        **-specialite: chaine**
+        **-date_rendez_vous: date**
+        **-heure_rendez_vous: dateHeure**
+        **-statut: chaine**
+        **-motif: texte**
+        **-notes: texte**
+        **-raison_rejet: texte**
+        **-cree_le: dateHeure**
+        **-modifie_le: dateHeure**
+        --
+        ++patient(): Patient++
+        ++medecin(): Medecin++
+        ++consultation(): Consultation++
+        ++demandeOuvertureDossier(): DemandeOuvertureDossier++
+        ++estEnAttente(): booleen++
+        ++estApprouve(): booleen++
+        ++estRejete(): booleen++
+        ++estTermine(): booleen++
+        ++estAnnule(): booleen++
+        ++obtenirLibelleStatutAttribut(): chaine++
+        ++obtenirCouleurStatutAttribut(): chaine++
+        ++obtenirLibelleTypeAttribut(): chaine++
+        ++obtenirDateHeureRendezVousAttribut(): Carbon++
+        ++estCreneauValide(): booleen++
+        ++obtenirCreneauxDisponibles(): tableau++
+        ++obtenirCreneauxUrgence(): tableau++
+        ++estCreneauDisponible(medecinId, date, heure): booleen++
+    }
+
+    class Consultation {
+        **-id: entier**
+        **-rendez_vous_id: entier**
+        **-medecin_id: entier**
+        **-patient_id: entier**
+        **-date_consultation: date**
+        **-heure_consultation: chaine**
+        **-symptomes: texte**
+        **-diagnostic: texte**
+        **-plan_traitement: texte**
+        **-notes: texte**
+        **-statut: chaine**
+        **-termine_le: dateHeure**
+        **-cree_le: dateHeure**
+        **-modifie_le: dateHeure**
+        --
+        ++rendezVous(): RendezVous++
+        ++medecin(): Medecin++
+        ++patient(): Patient++
+        ++examens(): Examen[]++
+        ++ordonnances(): Ordonnance[]++
+        ++obtenirLibelleStatutAttribut(): chaine++
+        ++obtenirDateHeureConsultationAttribut(): chaine++
+        ++estEnCours(): booleen++
+        ++estTerminee(): booleen++
+        ++estAnnulee(): booleen++
+        ++aDesExamens(): booleen++
+        ++aDesExamensEnAttente(): booleen++
+        ++aDesExamensTermines(): booleen++
+        ++terminer(): vide++
+    }
+
+    class Ordonnance {
+        **-id: entier**
+        **-consultation_id: entier**
+        **-patient_id: entier**
+        **-medecin_id: entier**
+        **-date_ordonnance: date**
+        **-statut: chaine**
+        **-notes: texte**
+        **-diagnostic: texte**
+        **-plan_traitement: texte**
+        **-cree_le: dateHeure**
+        **-modifie_le: dateHeure**
+        --
+        ++consultation(): Consultation++
+        ++patient(): Patient++
+        ++medecin(): Medecin++
+        ++medicaments(): MedicamentOrdonnance[]++
+        ++estActive(): booleen++
+        ++estExpiree(): booleen++
+        ++estAnnulee(): booleen++
+        ++obtenirDateFormatteeAttribut(): chaine++
+        ++obtenirTotalMedicamentsAttribut(): entier++
+    }
+
+    class MedicamentOrdonnance {
+        **-id: entier**
+        **-ordonnance_id: entier**
+        **-nom_medicament: chaine**
+        **-dosage: chaine**
+        **-frequence: chaine**
+        **-duree: chaine**
+        **-instructions: texte**
+        **-quantite: entier**
+        **-unite: chaine**
+        **-cree_le: dateHeure**
+        **-modifie_le: dateHeure**
+        --
+        ++ordonnance(): Ordonnance++
+        ++obtenirDosageCompletAttribut(): chaine++
+        ++obtenirInstructionsCompletesAttribut(): chaine++
+    }
+
+    class Examen {
+        **-id: entier**
+        **-consultation_id: entier**
+        **-medecin_id: entier**
+        **-technicien_labo_id: entier**
+        **-type_examen: chaine**
+        **-nom_examen: chaine**
+        **-description: texte**
+        **-statut: chaine**
+        **-resultat: chaine**
+        **-notes_resultat: texte**
+        **-termine_le: dateHeure**
+        **-demande_le: dateHeure**
+        **-cree_le: dateHeure**
+        **-modifie_le: dateHeure**
+        --
+        ++consultation(): Consultation++
+        ++medecin(): Medecin++
+        ++technicienLabo(): TechnicienLabo++
+        ++obtenirLibelleStatutAttribut(): chaine++
+        ++obtenirLibelleResultatAttribut(): chaine++
+        ++obtenirLibelleTypeAttribut(): chaine++
+        ++estEnAttente(): booleen++
+        ++estEnCours(): booleen++
+        ++estTermine(): booleen++
+        ++estAnnule(): booleen++
+        ++aResultat(): booleen++
+        ++estPositif(): booleen++
+        ++estNegatif(): booleen++
+        ++estNormal(): booleen++
+        ++estAnormal(): booleen++
+        ++commencer(): vide++
+        ++terminer(resultat, notesResultat): vide++
+        ++annuler(): vide++
+        ++porteeEnAttente(requete): ConstructeurRequete++
+        ++porteeEnCours(requete): ConstructeurRequete++
+        ++porteeTermine(requete): ConstructeurRequete++
+        ++porteePourTechnicienLabo(requete, technicienLaboId): ConstructeurRequete++
+        ++porteePourMedecin(requete, medecinId): ConstructeurRequete++
+    }
+
+    class Hospitalisation {
+        **-id: entier**
+        **-dossier_medical_id: entier**
+        **-medecin_id: entier**
+        **-nom_service: chaine**
+        **-date_admission: date**
+        **-date_sortie: date**
+        **-motif_admission: texte**
+        **-diagnostic: texte**
+        **-plan_traitement: texte**
+        **-resume_sortie: texte**
+        **-statut: chaine**
+        **-notes: texte**
+        **-cree_le: dateHeure**
+        **-modifie_le: dateHeure**
+        --
+        ++dossierMedical(): DossierMedical++
+        ++medecin(): Medecin++
+        ++estAdmis(): booleen++
+        ++estSorti(): booleen++
+        ++estTransfere(): booleen++
+        ++estDecede(): booleen++
+        ++obtenirDureeAttribut(): entier++
+        ++obtenirLibelleStatutAttribut(): chaine++
+        ++obtenirCouleurStatutAttribut(): chaine++
+    }
+
+    class DemandeOuvertureDossier {
+        **-id: entier**
+        **-patient_id: entier**
+        **-medecin_assigne_id: entier**
+        **-statut: chaine**
+        **-date_demande: dateHeure**
+        **-date_rendez_vous: date**
+        **-heure_rendez_vous: dateHeure**
+        **-notes: texte**
+        **-raison_rejet: texte**
+        **-termine_le: dateHeure**
+        **-dossier_medical_id: entier**
+        **-rendez_vous_id: entier**
+        **-cree_le: dateHeure**
+        **-modifie_le: dateHeure**
+        --
+        ++patient(): Patient++
+        ++medecinAssigne(): Medecin++
+        ++rendezVous(): RendezVous++
+        ++porteeEnAttente(requete): ConstructeurRequete++
+        ++porteeApprouve(requete): ConstructeurRequete++
+        ++porteeTermine(requete): ConstructeurRequete++
+        ++porteePourMedecin(requete, medecinId): ConstructeurRequete++
+        ++obtenirLibelleStatutAttribut(): chaine++
+        ++obtenirCouleurStatutAttribut(): chaine++
+        ++estEnAttente(): booleen++
+        ++estApprouve(): booleen++
+        ++estTermine(): booleen++
+        ++estRejete(): booleen++
+        ++aRendezVous(): booleen++
+        ++obtenirDateHeureRendezVousAttribut(): chaine++
+    }
+
+    class DemandeModification {
+        **-id: entier**
+        **-dossier_medical_id: entier**
+        **-patient_id: entier**
+        **-medecin_assigne_id: entier**
+        **-statut: chaine**
+        **-details_demande: texte**
+        **-modifications_demandees: tableau**
+        **-notes_medecin: texte**
+        **-traite_le: dateHeure**
+        **-cree_le: dateHeure**
+        **-modifie_le: dateHeure**
+        --
+        ++dossierMedical(): DossierMedical++
+        ++patient(): Patient++
+        ++medecinAssigne(): Medecin++
+        ++estEnAttente(): booleen++
+        ++estApprouve(): booleen++
+        ++estRejete(): booleen++
+        ++obtenirLibelleStatutAttribut(): chaine++
+        ++obtenirClasseStatutAttribut(): chaine++
+        ++marquerCommeTraite(): vide++
+    }
+
+    class Notification {
+        **-id: entier**
+        **-utilisateur_id: entier**
+        **-type: chaine**
+        **-titre: chaine**
+        **-message: texte**
+        **-url_action: chaine**
+        **-est_lu: booleen**
+        **-donnees: tableau**
+        **-cree_le: dateHeure**
+        **-modifie_le: dateHeure**
+        --
+        ++utilisateur(): Utilisateur++
+        ++estLu(): booleen++
+        ++marquerCommeLu(): vide++
+        ++obtenirIconeAttribut(): chaine++
+        ++obtenirClasseTypeAttribut(): chaine++
+    }
+
+    class DisponibiliteMedecin {
+        **-id: entier**
+        **-medecin_id: entier**
+        **-jour_semaine: chaine**
+        **-heure_debut: heure**
+        **-heure_fin: heure**
+        **-est_disponible: booleen**
+        **-cree_le: dateHeure**
+        **-modifie_le: dateHeure**
+        --
+        ++medecin(): Medecin++
+    }
+
+    class IndisponibiliteMedecin {
+        **-id: entier**
+        **-medecin_id: entier**
+        **-date_debut: date**
+        **-date_fin: date**
+        **-motif: texte**
+        **-cree_le: dateHeure**
+        **-modifie_le: dateHeure**
+        --
+        ++medecin(): Medecin++
+    }
+
+    class Inventaire {
+        **-id: entier**
+        **-nom_article: chaine**
+        **-categorie: chaine**
+        **-quantite: entier**
+        **-unite: chaine**
+        **-gere_par: entier**
+        **-cree_le: dateHeure**
+        **-modifie_le: dateHeure**
+        --
+        ++gerePar(): TechnicienLabo++
+    }
+}
+
+'' Relations avec cardinalités spécifiques ''
+
+'' Relations Patient (1..1 et 1..*) ''
+Patient ||--o| DossierMedical : "possède (0..1)"
+Patient ||--o{ RendezVous : "prend (0..*)"
+Patient ||--o{ Consultation : "consulte (0..*)"
+Patient ||--o{ Ordonnance : "reçoit (0..*)"
+Patient ||--o{ DemandeModification : "demande (0..*)"
+Patient ||--o{ DemandeOuvertureDossier : "demande (0..*)"
+
+'' Relations Medecin (1..* et 0..*) ''
+Medecin ||--o{ RendezVous : "reçoit (0..*)"
+Medecin ||--o{ Consultation : "effectue (0..*)"
+Medecin ||--o{ Ordonnance : "prescrit (0..*)"
+Medecin ||--o{ Examen : "demande (0..*)"
+Medecin ||--o{ DossierMedical : "assigne (0..*)"
+Medecin ||--o{ DemandeOuvertureDossier : "assigne (0..*)"
+Medecin ||--o{ DemandeModification : "traite (0..*)"
+Medecin ||--o{ Hospitalisation : "gère (0..*)"
+Medecin ||--o{ DisponibiliteMedecin : "définit (0..*)"
+Medecin ||--o{ IndisponibiliteMedecin : "définit (0..*)"
+
+'' Relations Specialiste (0..*) ''
+Specialiste ||--o{ Consultation : "spécialise (0..*)"
+Specialiste ||--o{ Ordonnance : "spécialise (0..*)"
+
+'' Relations Secretaire (0..*) ''
+Secretaire ||--o{ RendezVous : "gère (0..*)"
+
+'' Relations TechnicienLabo (0..*) ''
+TechnicienLabo ||--o{ Examen : "effectue (0..*)"
+TechnicienLabo ||--o{ Inventaire : "gère (0..*)"
+
+'' Relations Administrateur (0..*) ''
+Administrateur ||--o{ Utilisateur : "gère (0..*)"
+
+'' Relations entre entités médicales avec cardinalités ''
+
+'' RendezVous vers Consultation (1..1) ''
+RendezVous ||--o| Consultation : "génère (0..1)"
+
+'' RendezVous vers DemandeOuvertureDossier (0..1) ''
+RendezVous ||--o| DemandeOuvertureDossier : "programme (0..1)"
+
+'' Consultation vers Examen (1..*) ''
+Consultation ||--o{ Examen : "demande (0..*)"
+
+'' Consultation vers Ordonnance (1..*) ''
+Consultation ||--o{ Ordonnance : "génère (0..*)"
+
+'' Ordonnance vers MedicamentOrdonnance (1..*) ''
+Ordonnance ||--o{ MedicamentOrdonnance : "contient (1..*)"
+
+'' DossierMedical vers DemandeModification (1..*) ''
+DossierMedical ||--o{ DemandeModification : "modifie (0..*)"
+
+'' DossierMedical vers Hospitalisation (1..*) ''
+DossierMedical ||--o{ Hospitalisation : "hospitalise (0..*)"
+
+'' DemandeOuvertureDossier vers RendezVous (0..1) ''
+DemandeOuvertureDossier ||--o| RendezVous : "programme (0..1)"
+
+'' DemandeOuvertureDossier vers DossierMedical (0..1) ''
+DemandeOuvertureDossier ||--o| DossierMedical : "crée (0..1)"
+
+'' Relations générales Utilisateur (1..*) ''
+Utilisateur ||--o{ Notification : "reçoit (0..*)"
+
+'' Héritage avec cardinalités implicites (1..1) ''
+Utilisateur <|-- Patient
+Utilisateur <|-- Medecin
+Utilisateur <|-- Specialiste
+Utilisateur <|-- Secretaire
+Utilisateur <|-- TechnicienLabo
+Utilisateur <|-- Administrateur
+Medecin <|-- Specialiste
+
+note right of Utilisateur
+  Classe abstraite de base
+  pour tous les utilisateurs
+  du système médical
+end note
+
+note right of DossierMedical
+  Dossier médical complet
+  lié spécifiquement à un Patient (0..1)
+  et assigné à un Medecin (0..*)
+end note
+
+note right of RendezVous
+  Rendez-vous médical
+  entre un Patient (1) et un Medecin (1)
+  avec validation des créneaux
+end note
+
+note right of Consultation
+  Consultation médicale
+  entre un Patient (1) et un Medecin (1)
+  liée à un RendezVous (1)
+end note
+
+note right of Examen
+  Examen médical
+  demandé par un Medecin (1)
+  et effectué par un TechnicienLabo (1)
+end note
+
+note bottom of MedicamentOrdonnance
+  Cardinalité: 1..* médicaments
+  par ordonnance
+end note
+
+note bottom of Notification
+  Cardinalité: 0..* notifications
+  par utilisateur
+end note
+
+note top of Utilisateur
+  **LÉGENDE DES VISIBILITÉS:**
+  **- PRIVÉ (private)** - Accès uniquement dans la classe
+  **+ PUBLIC** - Accès depuis l'extérieur de la classe
+end note
+
+@enduml

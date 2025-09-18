@@ -1,0 +1,64 @@
+﻿<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Diagramme de Séquence - Système d'Authentification</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; background-color: #f5f5f5; }
+        .container { max-width: 1200px; margin: 0 auto; background-color: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        h1 { text-align: center; color: #2c3e50; margin-bottom: 30px; }
+        .mermaid { text-align: center; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Diagramme de Séquence - Système d'Authentification</h1>
+        <div class="mermaid">
+            sequenceDiagram
+                participant U as Utilisateur
+                participant IHM as Interface
+                participant C as Contrôleur
+                participant DAO as Base de Données
+                
+                U->>IHM: Remplir formulaire de connexion
+                IHM->>C: Récupérer données de connexion
+                C->>DAO: Authentifier utilisateur
+                DAO->>DAO: Rechercher identifiants utilisateur
+                
+                alt utilisateur inexistant
+                    DAO-->>C: Utilisateur inexistant
+                    C-->>IHM: Afficher message d'erreur
+                else utilisateur existe
+                    DAO-->>C: Utilisateur existe
+                    C->>C: Vérifier si compte actif
+                    
+                    alt compte désactivé
+                        C-->>IHM: Afficher message compte désactivé
+                    else compte actif
+                        C->>C: Vérifier mot de passe
+                        
+                        alt mot de passe incorrect
+                            C-->>IHM: Afficher message identifiants incorrects
+                        else authentification réussie
+                            C->>C: Régénérer session
+                            C-->>IHM: Rediriger vers page correspondante
+                            IHM->>U: Afficher page d'accueil
+                        end
+                    end
+                end
+        </div>
+    </div>
+    
+    <script>
+        mermaid.initialize({
+            startOnLoad: true,
+            theme: 'default',
+            sequence: {
+                useMaxWidth: true,
+                wrap: true
+            }
+        });
+    </script>
+</body>
+</html>

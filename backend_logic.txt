@@ -1,0 +1,247 @@
+﻿IV.2 Logique backend
+
+La logique backend de notre système médical constitue le cœur de l'application, orchestrant tous les processus métier, la gestion des données et la sécurité. Cette couche s'articule autour de plusieurs composants clés qui garantissent le bon fonctionnement et la robustesse du système.
+
+IV.2.1 Architecture des contrôleurs
+
+Notre architecture backend suit le pattern MVC (Modèle-Vue-Contrôleur) de Laravel, avec une organisation modulaire des contrôleurs selon les domaines métier.
+
+Contrôleur principal : HomeController
+Le HomeController joue un rôle central dans la logique de routage et de redirection des utilisateurs. Il implémente une logique de dispatch intelligente basée sur les rôles :
+
+`php
+public function index()
+{
+     = Auth::user();
+    
+    switch (->role) {
+        case 'admin':
+            return ->adminDashboard();
+        case 'doctor':
+            return ->doctorDashboard();
+        case 'specialist':
+            return ->specialistDashboard();
+        case 'patient':
+            return ->patientDashboard();
+        case 'secretaire':
+            return ->secretaireDashboard();
+        case 'laborantin':
+            return ->laborantinDashboard();
+        default:
+            return redirect('/');
+    }
+}
+`
+
+Cette approche garantit que chaque utilisateur accède automatiquement à l'interface appropriée à son rôle, optimisant l'expérience utilisateur et la sécurité.
+
+Contrôleurs d'authentification
+Le système d'authentification repose sur plusieurs contrôleurs spécialisés :
+
+LoginController
+• Gestion des connexions avec validation des identifiants
+• Vérification du statut actif des comptes utilisateurs
+• Régénération sécurisée des sessions
+• Gestion des tentatives de connexion échouées
+• Support de la fonctionnalité "Se souvenir de moi"
+
+RegisterController
+• Création de nouveaux comptes utilisateurs
+• Validation des données d'inscription
+• Attribution automatique des rôles selon le contexte
+• Hachage sécurisé des mots de passe
+
+Contrôleurs métier spécialisés
+
+MedicalRecordController
+Ce contrôleur gère l'ensemble du cycle de vie des dossiers médicaux :
+
+• Création de dossiers pour les patients
+• Validation des informations médicales
+• Gestion des statuts (en attente, approuvé, rejeté)
+• Mise à jour des informations médicales
+• Génération de rapports et exports
+
+AppointmentController
+Orchestration complète de la gestion des rendez-vous :
+
+• Création de rendez-vous par type (général, spécialisé, urgence, création de dossier)
+• Gestion des disponibilités des médecins
+• Workflow d'approbation par la secrétaire
+• Notifications automatiques aux parties prenantes
+• Gestion des conflits et reports
+
+ConsultationController
+Gestion des consultations médicales :
+
+• Création de consultations à partir des rendez-vous
+• Saisie des symptômes et diagnostics
+• Planification des examens complémentaires
+• Génération d'ordonnances
+• Suivi du statut des consultations
+
+PrescriptionController
+Gestion des ordonnances médicales :
+
+• Création d'ordonnances avec médicaments
+• Validation des posologies et interactions
+• Envoi aux patients via notifications
+• Gestion des statuts (en attente, envoyée, annulée)
+• Génération de PDF pour impression
+
+IV.2.2 Services métier et logique applicative
+
+Notre architecture intègre une couche de services qui encapsule la logique métier complexe, séparant les préoccupations et facilitant la maintenance.
+
+Services de notification
+Le système de notifications constitue un élément central de notre architecture, avec des services spécialisés par rôle :
+
+PatientNotificationService
+• Notifications de nouveaux rendez-vous
+• Alertes pour les ordonnances disponibles
+• Informations sur les examens complétés
+• Mises à jour du dossier médical
+• Rappels de rendez-vous
+
+DoctorNotificationService
+• Nouvelles demandes de consultation
+• Demandes de création de dossier médical
+• Résultats d'examens disponibles
+• Notifications de patients en attente
+• Alertes de rendez-vous urgents
+
+SpecialistNotificationService
+• Demandes de consultation spécialisée
+• Résultats d'examens complexes
+• Notifications de transferts de patients
+• Alertes de cas urgents
+• Mises à jour des protocoles
+
+SecretaryNotificationService
+• Nouveaux rendez-vous à approuver
+• Demandes de modification d'horaires
+• Notifications de patients en attente
+• Alertes de conflits de planning
+• Rapports de statistiques quotidiennes
+
+Logique de gestion des rôles
+Le système implémente une logique sophistiquée de gestion des rôles et permissions :
+
+• Vérification granulaire des autorisations
+• Contrôle d'accès basé sur le contexte
+• Gestion des héritages de permissions
+• Audit des actions sensibles
+• Isolation des données par rôle
+
+IV.2.3 Middleware et sécurité
+
+La sécurité constitue une préoccupation majeure dans notre système médical, implémentée à travers plusieurs couches de protection.
+
+Middleware CheckRole
+Notre middleware personnalisé CheckRole garantit l'accès contrôlé aux ressources :
+
+`php
+public function handle(Request , Closure , string ): Response
+{
+    if (!->user() || ->user()->role !== ) {
+        abort(403, 'Accès non autorisé.');
+    }
+    return ();
+}
+`
+
+Protection CSRF
+• Tokens CSRF sur tous les formulaires
+• Validation automatique des requêtes POST
+• Protection contre les attaques cross-site
+• Régénération des tokens après utilisation
+
+Gestion des sessions
+• Sessions sécurisées avec cookies httpOnly
+• Rotation des identifiants de session
+• Détection des sessions compromises
+• Nettoyage automatique des sessions expirées
+
+Validation des données
+• Validation stricte des entrées utilisateur
+• Sanitisation des données avant stockage
+• Contrôle des types et formats
+• Gestion des erreurs de validation
+
+IV.2.4 Gestion des données et ORM
+
+Notre système utilise l'ORM Eloquent de Laravel pour une interaction optimale avec la base de données.
+
+Relations complexes
+Le modèle de données implémente des relations sophistiquées :
+
+• Relations Many-to-Many entre patients et médecins
+• Relations One-to-Many pour les consultations et examens
+• Relations polymorphes pour les notifications
+• Relations conditionnelles selon les rôles
+
+Optimisation des requêtes
+• Eager loading pour éviter le problème N+1
+• Lazy loading pour les relations optionnelles
+• Requêtes optimisées avec des index appropriés
+• Cache des requêtes fréquentes
+
+Gestion des transactions
+• Transactions atomiques pour les opérations critiques
+• Rollback automatique en cas d'erreur
+• Gestion des conflits de concurrence
+• Sauvegarde des états intermédiaires
+
+IV.2.5 Workflows métier
+
+Notre système implémente des workflows complexes qui reflètent les processus réels d'une clinique médicale.
+
+Workflow de création de dossier médical
+1. Demande du patient via formulaire
+2. Assignation automatique à un médecin généraliste (round-robin)
+3. Programmation d'un rendez-vous par le médecin
+4. Création du dossier lors du rendez-vous
+5. Validation et finalisation du dossier
+6. Notifications aux parties prenantes
+
+Workflow de consultation
+1. Prise de rendez-vous par le patient
+2. Approbation par la secrétaire
+3. Consultation médicale
+4. Saisie des symptômes et diagnostic
+5. Prescription d'examens si nécessaire
+6. Génération d'ordonnances
+7. Suivi et monitoring
+
+Workflow de gestion des examens
+1. Demande d'examen par le médecin
+2. Assignation au laborantin
+3. Réalisation de l'examen
+4. Saisie des résultats
+5. Validation par le médecin
+6. Notification au patient
+7. Intégration dans le dossier médical
+
+IV.2.6 Gestion des erreurs et logging
+
+Le système implémente une gestion robuste des erreurs et un système de logging complet.
+
+Gestion des exceptions
+• Capture et traitement des erreurs applicatives
+• Messages d'erreur utilisateur-friendly
+• Logging détaillé pour le debugging
+• Redirection vers des pages d'erreur appropriées
+
+Système de logging
+• Logs structurés avec niveaux de priorité
+• Traçabilité complète des actions utilisateur
+• Monitoring des performances
+• Audit des accès et modifications
+
+Monitoring et alertes
+• Surveillance des performances en temps réel
+• Détection des anomalies
+• Alertes automatiques en cas de problème
+• Rapports de santé du système
+
+Cette architecture backend robuste et modulaire garantit la fiabilité, la sécurité et la maintenabilité de notre système médical, tout en offrant une base solide pour les évolutions futures.

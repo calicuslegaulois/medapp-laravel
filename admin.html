@@ -1,0 +1,111 @@
+﻿<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Diagramme de Cas d'Utilisation - Administrateur</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; background-color: #f5f5f5; }
+        .container { max-width: 1200px; margin: 0 auto; background-color: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        h1 { text-align: center; color: #2c3e50; margin-bottom: 30px; }
+        .mermaid { text-align: center; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Diagramme de Cas d'Utilisation - Administrateur</h1>
+        <div class="mermaid">
+            graph TD
+                Admin[("Administrateur")]
+                Auth[("Système d'authentification")]
+                
+                UC1["Gérer les utilisateurs"]
+                UC2["Consulter les statistiques"]
+                UC3["Gérer le centre médical"]
+                UC4["Surveiller le système"]
+                UC5["Configurer la sécurité"]
+                
+                UC1_1["Consulter les utilisateurs"]
+                UC1_2["Créer un utilisateur"]
+                UC1_3["Modifier un utilisateur"]
+                UC1_4["Supprimer un utilisateur"]
+                UC1_5["Activer/Désactiver un compte"]
+                
+                UC2_1["Consulter le tableau de bord"]
+                UC2_2["Générer des rapports"]
+                UC2_3["Analyser les performances"]
+                
+                UC3_1["Consulter les informations du centre"]
+                UC3_2["Modifier les informations du centre"]
+                UC3_3["Gérer les départements"]
+                
+                UC4_1["Surveiller la santé du système"]
+                UC4_2["Consulter les logs d'activité"]
+                UC4_3["Gérer les erreurs système"]
+                
+                UC5_1["Configurer les paramètres de sécurité"]
+                UC5_2["Gérer les permissions"]
+                UC5_3["Consulter les événements de sécurité"]
+                
+                AuthUC["S'authentifier"]
+                
+                Admin --> UC1
+                Admin --> UC2
+                Admin --> UC3
+                Admin --> UC4
+                Admin --> UC5
+                
+                Auth --> AuthUC
+                
+                UC1_1 -.-> UC1
+                UC1_2 -.-> UC1
+                UC1_3 -.-> UC1
+                UC1_4 -.-> UC1
+                UC1_5 -.-> UC1
+                
+                UC2_1 -.-> UC2
+                UC2_2 -.-> UC2
+                UC2_3 -.-> UC2
+                
+                UC3_1 -.-> UC3
+                UC3_2 -.-> UC3
+                UC3_3 -.-> UC3
+                
+                UC4_1 -.-> UC4
+                UC4_2 -.-> UC4
+                UC4_3 -.-> UC4
+                
+                UC5_1 -.-> UC5
+                UC5_2 -.-> UC5
+                UC5_3 -.-> UC5
+                
+                UC1 -.-> AuthUC
+                UC2 -.-> AuthUC
+                UC3 -.-> AuthUC
+                UC4 -.-> AuthUC
+                UC5 -.-> AuthUC
+                
+                classDef actor fill:#e1f5fe,stroke:#01579b,stroke-width:3px,color:#000
+                classDef usecase fill:#f3e5f5,stroke:#4a148c,stroke-width:2px,color:#000
+                classDef specializedUC fill:#e3f2fd,stroke:#1976d2,stroke-width:2px,color:#000
+                classDef authUC fill:#ffebee,stroke:#c62828,stroke-width:2px,color:#000
+                
+                class Admin,Auth actor
+                class UC1,UC2,UC3,UC4,UC5 usecase
+                class UC1_1,UC1_2,UC1_3,UC1_4,UC1_5,UC2_1,UC2_2,UC2_3,UC3_1,UC3_2,UC3_3,UC4_1,UC4_2,UC4_3,UC5_1,UC5_2,UC5_3 specializedUC
+                class AuthUC authUC
+        </div>
+    </div>
+    
+    <script>
+        mermaid.initialize({
+            startOnLoad: true,
+            theme: 'default',
+            flowchart: {
+                useMaxWidth: true,
+                htmlLabels: true
+            }
+        });
+    </script>
+</body>
+</html>

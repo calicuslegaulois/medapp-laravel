@@ -1,0 +1,99 @@
+﻿<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Diagramme d'Activité - Création de Dossier Médical</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; background-color: #f5f5f5; }
+        .container { max-width: 1400px; margin: 0 auto; background-color: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        h1 { text-align: center; color: #2c3e50; margin-bottom: 30px; }
+        .mermaid { text-align: center; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Diagramme d'Activité - Processus de Création de Dossier Médical</h1>
+        <div class="mermaid">
+            flowchart TD
+                A([Début du processus]) --> B[Vérifier patient: call]
+                B --> C{Patient existe?}
+                C -->|Non| D[Rejeter demande: call]
+                D --> E([Fin de processus])
+                
+                C -->|Oui| F{Patient a déjà un dossier?}
+                F -->|Oui| G[Afficher message: Dossier existant]
+                G --> E
+                
+                F -->|Non| H{Demande en cours?}
+                H -->|Oui| I[Afficher message: Demande en cours]
+                I --> E
+                
+                H -->|Non| J[Créer demande: call]
+                J --> K[Rechercher médecin: call]
+                K --> L{Médecin disponible?}
+                L -->|Non| M[Afficher message: Aucun médecin]
+                M --> E
+                
+                L -->|Oui| N[Assigner médecin: call]
+                N --> O[Notifier médecin: call]
+                O --> P[Notifier secrétaire: call]
+                P --> Q[Demande créée avec statut pending]
+                
+                Q --> R[Médecin consulte demandes: call]
+                R --> S{Médecin accepte?}
+                S -->|Non| T[Rejeter demande: call]
+                T --> U[Notifier patient du rejet]
+                U --> V([Fin de processus])
+                
+                S -->|Oui| W[Programmer rendez-vous: call]
+                W --> X[Créer rendez-vous: call]
+                X --> Y[Mettre statut approved: call]
+                Y --> Z[Notifier patient RDV: call]
+                Z --> AA[Notifier secrétaire RDV: call]
+                
+                AA --> BB[Attendre date RDV]
+                BB --> CC{Le RDV a eu lieu?}
+                CC -->|Non| BB
+                
+                CC -->|Oui| DD[Médecin marque terminé: call]
+                DD --> EE[Créer dossier médical: call]
+                EE --> FF[Calculer IMC: call]
+                FF --> GG[Statut dossier active: call]
+                GG --> HH[Lier dossier à demande: call]
+                HH --> II[Notifier patient dossier créé: call]
+                II --> JJ[Notifier secrétaire dossier créé: call]
+                JJ --> KK[Statut demande completed: call]
+                KK --> LL([Le processus se termine])
+                
+                style A fill:#8B4513,color:#fff
+                style E fill:#8B4513,color:#fff
+                style V fill:#8B4513,color:#fff
+                style LL fill:#8B4513,color:#fff
+                style D fill:#ff6b6b,color:#fff
+                style G fill:#ffa726,color:#fff
+                style I fill:#ffa726,color:#fff
+                style M fill:#ffa726,color:#fff
+                style T fill:#ff6b6b,color:#fff
+                style U fill:#ff6b6b,color:#fff
+                style Q fill:#4caf50,color:#fff
+                style Z fill:#4caf50,color:#fff
+                style AA fill:#4caf50,color:#fff
+                style II fill:#4caf50,color:#fff
+                style JJ fill:#4caf50,color:#fff
+                style KK fill:#4caf50,color:#fff
+        </div>
+    </div>
+    
+    <script>
+        mermaid.initialize({
+            startOnLoad: true,
+            theme: 'default',
+            flowchart: {
+                useMaxWidth: true,
+                htmlLabels: true
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,85 @@
+﻿<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Diagramme de Séquence - Prise de Rendez-vous Spécialisé</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; background-color: #f5f5f5; }
+        .container { max-width: 1200px; margin: 0 auto; background-color: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        h1 { text-align: center; color: #2c3e50; margin-bottom: 30px; }
+        .mermaid { text-align: center; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Diagramme de Séquence - Prise de Rendez-vous Spécialisé</h1>
+        <div class="mermaid">
+            sequenceDiagram
+                participant P as Patient
+                participant IHM as Interface
+                participant C as Contrôleur
+                participant DAO as Base de Données
+                
+                Note over P,DAO: Connexion
+                
+                P->>IHM: Afficher formulaire de connexion
+                P->>IHM: S'authentifier
+                IHM->>C: S'authentifier
+                C->>DAO: Vérifier utilisateur
+                DAO-->>C: Retourner résultat
+                C-->>IHM: Retourner résultat
+                
+                alt Connexion réussie
+                    Note over P,DAO: Sélection de la spécialité
+                    
+                    IHM->>P: Afficher spécialités disponibles
+                    P->>IHM: Sélectionner spécialité
+                    IHM->>C: Récupérer spécialistes
+                    C->>DAO: Vérifier spécialistes disponibles
+                    DAO-->>C: Retourner spécialistes
+                    C-->>IHM: Retourner spécialistes
+                    IHM->>P: Afficher formulaire spécialistes
+                    
+                    Note over P,DAO: Saisie des informations
+                    
+                    P->>IHM: Sélectionner spécialiste
+                    P->>IHM: Choisir date
+                    P->>IHM: Choisir heure
+                    P->>IHM: Saisir motif
+                    P->>IHM: Soumettre rendez-vous
+                    
+                    Note over P,DAO: Traitement et réponse
+                    
+                    IHM->>C: Créer rendez-vous
+                    C->>DAO: Vérifier disponibilité
+                    DAO-->>C: Retourner statut
+                    C->>DAO: Stocker rendez-vous
+                    DAO-->>C: Retourner statut
+                    
+                    alt Rendez-vous créé avec succès
+                        C-->>IHM: Retourner succès
+                        IHM->>P: Afficher "Rendez-vous créé avec succès"
+                    else Échec de création
+                        C-->>IHM: Retourner échec
+                        IHM->>P: Afficher "Échec, réessayer plus tard"
+                    end
+                    
+                else Connexion échouée
+                    IHM->>P: Afficher message d'erreur
+                end
+        </div>
+    </div>
+    
+    <script>
+        mermaid.initialize({
+            startOnLoad: true,
+            theme: 'default',
+            sequence: {
+                useMaxWidth: true,
+                wrap: true
+            }
+        });
+    </script>
+</body>
+</html>
